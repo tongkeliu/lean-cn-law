@@ -130,6 +130,21 @@ For automated batch compilation across national laws, administrative regulations
 
 `OpenTextureTag` records explicit evaluative language matched by the parser for legal review. An unflagged article may still raise a question such as whether a particular allowance counts as wages. Accept that classification as an input, then prove the rule and consequences that follow. Document the interpretation, factual premises and scope in the legal mapping. [Open-texture discussion #20](https://github.com/lean-cn-law/lean-cn-law/issues/20)
 
+#### Offline reconciliation of the NPC law catalogue (M3.1)
+
+Save the State Administration for Market Regulation's HTML reprint as `catalog.html`. The script inventories the 310 laws in the catalogue dated March 12, 2026, including the Constitution and eight legal branches. It retains the edition notes and marked repeal dates. The HTML reprint drops a digit from the Atomic Energy Law's entry number. The script uses entry 25 from page 27 of the NPC original. [SAMR reprint](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_90e35faa8fc8479eb86162a3bcfaca14.html) · [NPC original, page 27](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=27)
+
+Run this command offline from the repository root after obtaining a local `lexifina/china-law` repository containing the full commit below. Bare repositories and working copies both work. [Upstream acceptance snapshot](https://github.com/lexifina/china-law/tree/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f)
+
+```sh
+python scripts/reconcile_npc_catalog.py --catalog catalog.html --repo ../china-law \
+  --commit 8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f > npc-catalog-report.json
+```
+
+Title matching ignores layout whitespace and the title prefix “中华人民共和国”. The Civil Code maps to `法律/民法典`. The script searches `宪法/` and `法律/`, and checks decision files under `决定/<year>/` using the first year in the catalogue edition note. It ignores a leading NPC term number in decision titles. A `missing` record has no same-title candidate. An `ambiguous` record lists every same-title candidate. The output supplies candidates for later import. The applicable edition and provision text still require source review.
+
+`archive_sha256` records uniquely matched archives. The digest covers entries in UTF-8 byte order by relative path within the archive. Each entry contributes its relative path, one zero byte, and the 32-byte SHA-256 digest of its raw Git blob. Single-file archives use the filename as the relative path. The report includes the source HTML digest and upstream commit. Identical inputs produce byte-identical UTF-8 JSON.
+
 #### Extracting explicit definitions (M3.2)
 
 Run `python scripts/extract_definitions.py` from the repository root to produce UTF-8 JSON offline. The script scans numbered articles under `corpora` in the corpus manifest and recognizes paragraph openings that say a term “as used in this law, instrument or book” means or includes something. Each record retains the paragraph text, its parsed items, the provision locator, the source line and the corpus version. The output carries any paragraph repeal recorded in the manifest and lists unnumbered replies under `skipped_unnumbered`.

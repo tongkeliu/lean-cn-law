@@ -130,6 +130,21 @@ python scripts/verify.py
 
 `OpenTextureTag` 记录解析器在原文中命中的显性裁量用语，可供法学复核。即使条文没有命中，具体案件仍可能需要判断某项补贴是否计入工资。建模时把这类认定作为输入，再证明给定认定后适用的规则与法律后果。模型使用的解释、事实前提及其范围应写入法条映射。[开放纹理讨论 #20](https://github.com/lean-cn-law/lean-cn-law/issues/20)
 
+#### 全国人大法律目录离线对账（M3.1）
+
+将市场监管总局转载的目录网页原样保存为 `catalog.html`。脚本盘点截至 2026 年 3 月 12 日目录列出的 310 件法律（宪法及八个法律部门），保留目录的版本说明和标注的废止日期。转载页把生态环境法第 25 项《原子能法》的序号写成 5，脚本按人大原件第 27 页校正这一处编号。[总局转载页](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_90e35faa8fc8479eb86162a3bcfaca14.html) · [人大原件第 27 页](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=27)
+
+准备好本地 `lexifina/china-law` Git 仓库及下列完整提交后，在本仓库根目录离线运行。普通仓库和裸仓库均可使用。[上游验收快照](https://github.com/lexifina/china-law/tree/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f)
+
+```sh
+python scripts/reconcile_npc_catalog.py --catalog catalog.html --repo ../china-law \
+  --commit 8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f > npc-catalog-report.json
+```
+
+脚本按名称对账，忽略排版空白及名称开头的“中华人民共和国”。例如，《民法典》匹配 `法律/民法典`。除查找 `宪法/` 和 `法律/`，脚本还在 `决定/<年份>/` 查找目录首个记载年份下的同名文件，忽略名称开头的全国人大届次。`missing` 表示找不到同名候选，`ambiguous` 列出全部同名候选。目录对账为后续导入提供候选，适用版本和条文原文须另行复核。
+
+`archive_sha256` 记录唯一匹配档案。按档案内相对路径的 UTF-8 字节顺序，每个 Git 文件依次贡献相对路径、一个零字节和原始文件内容的 32 字节 SHA-256，再对拼接结果计算档案摘要。单文件档案使用文件名作为相对路径。报告同时记录输入 HTML 的摘要及上游提交。相同输入生成字节一致的 UTF-8 JSON。
+
 #### 明文定义抽取（M3.2）
 
 在仓库根目录运行 `python scripts/extract_definitions.py`，离线生成 UTF-8 JSON。脚本扫描语料清单 `corpora` 中的编号条文，识别款首“本法／本办法／本编等所称……是指／包括”的直接表述。每条记录保留款文、同款下解析到的项文、条款定位、源文件行号及语料版本。清单已登记的款级废止信息随记录输出，无编号批复列入 `skipped_unnumbered`。
